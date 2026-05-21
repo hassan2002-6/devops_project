@@ -1,0 +1,56 @@
+name: CI / Build / Deploy
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      PROJECT_NAME: devops-launchpad
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set build metadata
+        id: meta
+        run: |
+          echo "GIT_SHA=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "BUILD_TIME=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> $GITHUB_ENV
+
+      - name: Prepare dist folder with metadata
+        run: |
+          mkdir -p dist
+          sed -e "s/%%BUILD_SHA%%/${GIT_SHA}/g" -e "s/%%BUILD_TIME%%/${BUILD_TIME}/g" index.html > dist/index.html
+
+      - name: Build Docker image (from dist)
+        run: |
+          docker build -t ${{ env.PROJECT_NAME }} -f Dockerfile dist
+
+      - name: Run container
+        run: |
+          docker run -d -p 8080:80 --name devops-test ${{ env.PROJECT_NAME }}
+          sleep 2
+
+      - name: Test site served
+        run: |
+          set -e
+          curl -sSf http://localhost:8080/ -o /tmp/index.html
+          if ! grep -q "DevOps Launchpad" /tmp/index.html; then
+            echo "Content check failed" && exit 1
+          fi
+
+      - name: Stop container
+        run: |
+          docker stop devops-test || true
+          docker rm devops-test || true
+
+      - name: Authenticate with Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Deploy to Cloudflare Pages (dist)
+        run: |
+          wrangler pages deploy dist --project-name=devops-launchpad
