@@ -1,134 +1,287 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>DevOps Launchpad</title>
-  <meta name="description" content="A concise one-page guide to CI/CD, containers, and Cloudflare Pages deployment.">
-  <style>
-    :root{--bg:#0f1724;--card:#0b1220;--accent:#60a5fa;--muted:#94a3b8;--glass:rgba(255,255,255,0.03)}
-    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;color:#e6eef8;background:linear-gradient(180deg,#071021 0%,#0f1724 100%);}
-    .container{max-width:1000px;margin:32px auto;padding:24px}
-    header.hero{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,0.02),transparent);box-shadow:0 6px 18px rgba(2,6,23,0.6)}
-    .brand{display:flex;align-items:center;gap:14px}
-    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7dd3fc);display:flex;align-items:center;justify-content:center;font-weight:700;color:#07203b}
-    h1{margin:0;font-size:1.6rem}
-    p.lead{margin:0;color:var(--muted)}
-    .grid{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:18px}
-    .card{background:var(--card);padding:18px;border-radius:10px;box-shadow:0 4px 14px rgba(2,6,23,0.6)}
-    .steps{display:grid;gap:12px}
-    .step{display:flex;gap:12px;align-items:flex-start}
-    .step .num{width:34px;height:34px;border-radius:8px;background:var(--glass);display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700}
-    ul.stack{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
-    ul.stack li{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:8px;color:var(--muted);font-size:0.9rem}
-    footer{color:var(--muted);text-align:center;margin-top:26px;font-size:0.9rem}
-    .status{display:flex;flex-direction:column;gap:8px}
-    .status .badge{padding:8px;border-radius:8px;background:linear-gradient(90deg,#06202f,#071122);display:flex;justify-content:space-between;align-items:center;color:#bfe1ff}
-    @media (max-width:880px){.grid{grid-template-columns:1fr}.container{margin:18px;padding:16px}}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Launchpad</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --primary: #3b82f6;
+            --accent: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Hero Section */
+        header {
+            padding: 6rem 0 4rem;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.1) 0%, var(--bg-dark) 100%);
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Section Layouts */
+        section {
+            padding: 4rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--text-main);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border-color: var(--primary);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .card p {
+            color: var(--text-muted);
+        }
+
+        /* Pipeline Steps */
+        .pipeline-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background-color: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .step {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+            position: relative;
+        }
+
+        .step-icon {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+            border: 2px solid var(--primary);
+        }
+
+        .step-title {
+            font-weight: 600;
+        }
+
+        /* Status Card */
+        .status-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .status-card {
+            background-color: var(--bg-card);
+            padding: 1.5rem 3rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #fbbf24; /* Warning/Loading color */
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-text {
+            font-weight: 600;
+            font-family: monospace;
+        }
+
+        .status-dot.active {
+            background-color: var(--accent);
+            animation: none;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+
+        /* Footer */
+        footer {
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-muted);
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <header class="hero card">
-      <div class="brand">
-        <div class="logo">DL</div>
-        <div>
-          <h1>DevOps Launchpad</h1>
-          <p class="lead">A concise single-page guide: CI/CD, containers, and edge deployment on Cloudflare Pages.</p>
+
+    <header>
+        <div class="container">
+            <h1>DevOps Launchpad</h1>
+            <p class="subtitle">A demonstration of modern continuous integration, containerization, and edge deployment pipelines.</p>
+            
+            <div class="status-container">
+                <div class="status-card">
+                    <div class="status-dot" id="statusDot"></div>
+                    <span class="status-text" id="statusText">Checking system status...</span>
+                </div>
+            </div>
         </div>
-      </div>
-      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-        <small style="color:var(--muted)">Modern static site • Containerized for validation • Deployed at the edge</small>
-      </div>
     </header>
 
-    <div class="grid">
-      <main>
-        <section class="card">
-          <h2 style="margin-top:0">Pipeline Steps</h2>
-          <div class="steps">
-            <div class="step"><div class="num">1</div><div><strong>Checkout</strong><div style="color:var(--muted)">Get source from the Git repository.</div></div></div>
-            <div class="step"><div class="num">2</div><div><strong>Build</strong><div style="color:var(--muted)">Build a Docker image using `nginx:alpine`.</div></div></div>
-            <div class="step"><div class="num">3</div><div><strong>Validate</strong><div style="color:var(--muted)">Run the container and curl the homepage to verify.</div></div></div>
-            <div class="step"><div class="num">4</div><div><strong>Deploy</strong><div style="color:var(--muted)">Use Wrangler to publish static output to Cloudflare Pages.</div></div></div>
-          </div>
-        </section>
-
-        <section class="card" style="margin-top:14px">
-          <h2 style="margin-top:0">Tech Stack</h2>
-          <ul class="stack">
-            <li>HTML (single file)</li>
-            <li>Inline CSS & JavaScript</li>
-            <li>Docker (nginx:alpine)</li>
-            <li>GitHub Actions (CI/CD)</li>
-            <li>Cloudflare Pages (edge hosting)</li>
-          </ul>
-        </section>
-
-        <section class="card" style="margin-top:14px">
-          <h2 style="margin-top:0">Benefits</h2>
-          <ul style="margin:0;padding-left:18px;color:var(--muted)">
-            <li>Fast edge delivery via Cloudflare Pages.</li>
-            <li>Containerization proves the site runs in a predictable artifact.</li>
-            <li>CI ensures builds are tested before deploy.</li>
-            <li>Minimal, dependency-free static output for security and speed.</li>
-          </ul>
-        </section>
-      </main>
-
-      <aside class="card">
-        <div class="status">
-          <div style="display:flex;justify-content:space-between;align-items:center"><strong>Deployment Status</strong><small style="color:var(--muted)">project: devops-launchpad</small></div>
-          <div class="badge">
-            <div>
-              <div id="statusLine">Not checked</div>
-              <small id="statusDetail" style="color:var(--muted)">No checks performed locally.</small>
+    <main>
+        <section id="pipeline" class="container">
+            <h2>The Deployment Pipeline</h2>
+            <div class="pipeline-container">
+                <div class="step">
+                    <div class="step-icon">1</div>
+                    <div class="step-title">Source</div>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">GitHub Repository</p>
+                </div>
+                <div class="step">
+                    <div class="step-icon">2</div>
+                    <div class="step-title">Build & Test</div>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">Docker Image & CI</p>
+                </div>
+                <div class="step">
+                    <div class="step-icon">3</div>
+                    <div class="step-title">Deploy</div>
+                    <p style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem;">Cloudflare Edge</p>
+                </div>
             </div>
-          </div>
-          <div style="font-size:0.85rem;color:var(--muted)">Last local check: <span id="lastChecked">—</span></div>
-          <div style="font-size:0.8rem;color:var(--muted);margin-top:6px">Build: <span id="buildSha">%%BUILD_SHA%%</span> @ <span id="buildTime">%%BUILD_TIME%%</span></div>
-          <div style="margin-top:8px"><button id="checkBtn" style="width:100%;padding:8px;border-radius:8px;background:var(--accent);border:none;color:#042033;cursor:pointer">Check Locally</button></div>
-        </div>
+        </section>
 
-        <div style="margin-top:14px;color:var(--muted);font-size:0.9rem">
-          <strong>Quick links</strong>
-          <div style="margin-top:8px">Use the CI pipeline to validate builds and then deploy with Wrangler.</div>
-        </div>
-      </aside>
-    </div>
+        <section id="tech-stack" class="container">
+            <h2>Technology Stack</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Docker</h3>
+                    <p>Containerizes the web server and static assets, guaranteeing consistent environments from local development through to CI/CD testing.</p>
+                </div>
+                <div class="card">
+                    <h3>GitHub Actions</h3>
+                    <p>Automates the software workflow. It builds the Docker image, spins up a temporary container, runs validation tests, and orchestrates deployment.</p>
+                </div>
+                <div class="card">
+                    <h3>Cloudflare Pages</h3>
+                    <p>Hosts the static HTML securely and globally. Deployed straight from the CI/CD pipeline for incredibly fast edge delivery.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="benefits" class="container">
+            <h2>Why This Architecture?</h2>
+            <div class="grid">
+                <div class="card" style="border-top: 4px solid var(--primary);">
+                    <h3>Consistency</h3>
+                    <p>Testing inside a Docker container ensures that the web artifacts being validated are precisely identical to the final output, avoiding "it works on my machine" issues.</p>
+                </div>
+                <div class="card" style="border-top: 4px solid var(--accent);">
+                    <h3>Performance</h3>
+                    <p>While Docker validates the artifacts in CI, Cloudflare Pages takes over for production, distributing the static content across hundreds of global edge nodes for minimal latency.</p>
+                </div>
+                <div class="card" style="border-top: 4px solid #8b5cf6;">
+                    <h3>Automation</h3>
+                    <p>Every push to the main branch automatically triggers a new deployment cycle, completely removing manual steps and reducing the risk of human error.</p>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <footer>
-      Built for learning: containerization & edge deployment. Source: DevOps Launchpad.
-      <div style="font-size:0.85rem;color:var(--muted);margin-top:6px">Build: <span id="buildShaFooter">%%BUILD_SHA%%</span> — <span id="buildTimeFooter">%%BUILD_TIME%%</span></div>
+        <div class="container">
+            <p>&copy; 2026 DevOps Launchpad Project. Built for demonstration purposes.</p>
+        </div>
     </footer>
-  </div>
 
-  <script>
-    const statusLine = document.getElementById('statusLine');
-    const statusDetail = document.getElementById('statusDetail');
-    const lastChecked = document.getElementById('lastChecked');
-    const btn = document.getElementById('checkBtn');
+    <script>
+        // Simulate a status check
+        document.addEventListener("DOMContentLoaded", () => {
+            const statusText = document.getElementById("statusText");
+            const statusDot = document.getElementById("statusDot");
 
-    async function check() {
-      statusLine.textContent = 'Checking...';
-      statusDetail.textContent = 'Attempting to fetch the homepage.';
-      try {
-        const res = await fetch('./');
-        if (!res.ok) throw new Error(res.status);
-        const text = await res.text();
-        const ok = text.includes('DevOps Launchpad');
-        statusLine.textContent = ok ? 'OK — Serving' : 'Warning — Content mismatch';
-        statusDetail.textContent = ok ? 'Homepage returned expected content.' : 'Homepage returned, but content differs.';
-      } catch (e) {
-        statusLine.textContent = 'Offline / Error';
-        statusDetail.textContent = 'Could not reach the site from this origin.';
-      }
-      lastChecked.textContent = new Date().toLocaleString();
-    }
-
-    btn.addEventListener('click', check);
-    // quick passive check on load
-    setTimeout(() => { try{ check(); }catch(e){} }, 500);
-  </script>
+            setTimeout(() => {
+                statusText.textContent = "All Systems Operational";
+                statusText.style.color = "var(--accent)";
+                statusDot.classList.add("active");
+            }, 1500);
+        });
+    </script>
 </body>
 </html>

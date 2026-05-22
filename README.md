@@ -1,70 +1,51 @@
 # DevOps Launchpad
 
-This repository contains a minimal single-page static website (one `index.html`) demonstrating a simple CI/CD pipeline: containerization, validation, and deployment to Cloudflare Pages using Wrangler.
-
-**Files**
-- `index.html` — Single-page site with inline CSS & JS.
-- `Dockerfile` — Uses `nginx:alpine` and copies `index.html` to the webroot.
-- `.dockerignore` — Keeps the Docker build context small.
-- `.github/workflows/deploy.yml` — GitHub Actions pipeline: build, test, deploy.
+A complete DevOps pipeline demonstration project for a single-page static website.
 
 ## Architecture
 
-The site is authored as a single static `index.html`. For CI we build a Docker image (based on `nginx:alpine`) that contains the static file; the image is used only to validate the artifact runs correctly in a containerized environment. Final deployment publishes the static output to Cloudflare Pages for fast edge delivery.
+This project consists of a single HTML file (`index.html`) which serves as a modern, responsive landing page. The application is containerized using Docker, allowing us to validate its behavior consistently across different environments. 
 
-Why both container and Pages? Containerization demonstrates that the app can run as an artifact (useful for validation and parity). Cloudflare Pages is the production target for fast static hosting at the edge.
+The Continuous Integration and Continuous Deployment (CI/CD) pipeline is orchestrated using GitHub Actions. Upon a push to the `main` branch, the pipeline builds the Docker image, runs it, and tests the endpoint to verify that the application functions correctly. Once testing passes, the static content is deployed globally to the edge via Cloudflare Pages.
 
-## Local Docker commands
+### Why Containerize a Static Site?
 
-Build the image:
-```bash
-docker build -t devops-launchpad .
-```
+You might wonder why we build a Docker image when Cloudflare Pages ultimately serves the raw static files. The answer lies in **reliable validation**. By containerizing the app, we can spin up a fully isolated web server locally or in our CI pipeline. This allows us to run robust integration and system tests against the exact artifacts before they are shipped. The Docker image acts as an immutable testing artifact, ensuring that what we test is precisely what we intend to deploy, while Cloudflare Pages provides lightning-fast, serverless edge hosting for the final product.
 
-Run locally (maps port 8080 to container 80):
-```bash
-docker run --rm -p 8080:80 devops-launchpad
-```
+## Local Development
 
-Test locally:
-```bash
-curl -sSf http://localhost:8080/ | grep "DevOps Launchpad"
-```
+To run this project locally, you will need [Docker](https://www.docker.com/) installed on your machine.
 
-## GitHub Actions pipeline
+1. **Build the Docker Image:**
+   ```bash
+   docker build -t devops-launchpad .
+   ```
 
-Workflow: `.github/workflows/deploy.yml`
-- Trigger: `push` to `main` and `workflow_dispatch` (manual).
-- Steps:
-  1. Checkout repository.
-  2. Prepare `dist/` by injecting build metadata (commit SHA and build time) into `index.html`.
-  3. Build Docker image `devops-launchpad` from the `dist/` context.
-  4. Run the container on the runner and validate homepage content via `curl`.
-  5. Stop and remove the test container.
-  6. Authenticate with Cloudflare using `cloudflare/wrangler-action@v3` and deploy `dist/` with `wrangler pages deploy`.
+2. **Run the Container:**
+   ```bash
+   docker run --rm -p 8080:80 devops-launchpad
+   ```
 
-## Cloudflare / Wrangler
+3. **View the Site:**
+   Open your browser and navigate to `http://localhost:8080`.
 
-The workflow uses the `cloudflare/wrangler-action@v3` action to provide `wrangler` authentication in the runner. The deploy step runs:
+## GitHub Actions Pipeline
 
-```bash
-wrangler pages deploy dist --project-name=devops-launchpad
-```
+The CI/CD pipeline (`.github/workflows/deploy.yml`) consists of the following automated steps:
+1. **Checkout Code:** Retrieves the latest source code from the repository.
+2. **Build Docker Image:** Builds the `nginx:alpine` based image containing our static site.
+3. **Run Container:** Starts the container in the background, mapping port 80 to 8080.
+4. **Test Local Endpoint:** Uses `curl` to verify that the web server is successfully serving `index.html`.
+5. **Stop Container:** Cleans up the running container.
+6. **Deploy:** Uses the `cloudflare/wrangler-action@v3` to upload and deploy the directory to Cloudflare Pages.
 
-Required repository secrets:
-- `CLOUDFLARE_API_TOKEN` — a scoped API token with Pages and Account permissions.
-- `CLOUDFLARE_ACCOUNT_ID` — (useful for some Wrangler configurations; keep available in your project settings).
+## Deployment Details
 
-The CI pipeline writes the current short commit SHA and an ISO-8601 UTC build time into `dist/index.html` before packaging and testing. This helps with traceability of deployed artifacts.
+Deployment is handled via Cloudflare Wrangler. We deploy the repository's root folder directly to a Cloudflare Pages project named `devops-launchpad`.
 
-Set both values in the GitHub repository's Settings → Secrets and variables → Actions.
+### Required GitHub Secrets
 
-## How deployment works
+To allow GitHub Actions to authenticate with Cloudflare and deploy the application, you must configure the following Repository Secrets in your GitHub repository settings:
 
-The action authenticates with Cloudflare using the provided API token, then runs `wrangler pages deploy` from the repository root. Wrangler compiles and uploads the static files (in this case `index.html`) to the Pages project `devops-launchpad`, which then serves the site from Cloudflare's edge network.
-
-## Notes
-- No external dependencies or frameworks are used — everything is inline and self-contained.
-- Keep `index.html` minimal and static to gain maximum performance on Cloudflare Pages.
-
-If you'd like, I can also add a small `dist/` task to copy or preprocess files before deployment, or wire in build metadata (build time, commit SHA) into `index.html` during CI.
+- `CLOUDFLARE_API_TOKEN`: A Cloudflare API token with edit permissions for Cloudflare Pages.
+- `CLOUDFLARE_ACCOUNT_ID`: Your Cloudflare Account ID, which can be found in the Cloudflare dashboard URL or on the right sidebar of the dashboard.
